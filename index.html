@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>インタラクティブビデオ通話</title>
+
+  <!-- Tailwind CSS の読み込み -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- React と ReactDOM の読み込み -->
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+
+  <!-- JSXをブラウザで変換するための Babel -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+
+<body class="bg-black">
+  <div id="root"></div>
+
+  <!-- ここからReactのコード -->
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    // --- アイコンのSVGコンポーネント化 ---
+    const Mic = ({ size = 24, className = "" }) => (
+      <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" /><path d="M19 10v2a7 7 0 0 1-14 0v-2" /><line x1="12" x2="12" y1="19" y2="22" /></svg>
+    );
+    const Video = ({ size = 24, className = "" }) => (
+      <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="m22 8-6 4 6 4V8Z" /><rect width="14" height="12" x="2" y="6" rx="2" ry="2" /></svg>
+    );
+    const PhoneOff = ({ size = 24, className = "" }) => (
+      <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67m-2.67-3.34a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91" /><line x1="22" x2="2" y1="2" y2="22" /></svg>
+    );
+
+    // --- シナリオデータ ---
+    const SCENARIO = {
+      start: {
+        dialogues: [
+          "長野県警捜査二課の斉藤です。\n現在、特殊詐欺グループを追っています。",
+          "主犯格の家宅捜索で、あなたの名義の口座と\n名簿が見つかりました。",
+          "あなたも共犯の疑いがあります。"
+        ],
+        options: [
+          { label: "え、私の口座がですか？\n何かの間違いです！", next: "scene2" },
+          { label: "警察がLINEで連絡してくるなんて、\n本物ですか？", next: "scene2" }
+        ]
+      },
+      scene2: {
+        dialogues: [
+          "間違いかどうかは、\nこの『逮捕状』を見ても言えますか？",
+          "すでに裁判所から許可が出ています。",
+          "このままだと本日の夕方に身柄を拘束し、\n家宅捜索に伺います。"
+        ],
+        options: [
+          { label: "そんな……私は何もしていません、\n助けてください！", next: "scene3" },
+          { label: "その書類、本物なら\n警察署で直接見せてください。", next: "scene3" }
+        ]
+      },
+      scene3: {
+        dialogues: [
+          "潔白を証明したいなら、\n方法が一つだけあります。",
+          "金融庁の管理口座へ一度資産を移し、\n資金の動きを精査する『クリーン調査』を受けてください。",
+          "これに応じるなら、\n逮捕は一旦保留にします。"
+        ],
+        options: [
+          { label: "わかりました……\nどうすればいいですか？", next: "scene4_a" },
+          { label: "お金を振り込ませるなんて、\nやっぱり詐欺ですよね？", next: "scene4_b" }
+        ]
+      },
+      scene4_a: {
+        dialogues: [
+          "賢明な判断です。あなたを助けたいので、\n今から送る口座へ全額移してください。",
+          "これは国家機密なので誰にも話さないで。\nいいですね？",
+          "銀行窓口では『親戚への住宅購入資金』と言いなさい。\n正直に言うと捜査漏洩で即逮捕です。",
+          "振り込みが終わるまで、\nこのビデオ通話は絶対に切らないでください。"
+        ],
+        options: [
+          { label: "はい、今すぐ銀行へ向かいます……。", next: "end_talk_a" }
+        ]
+      },
+      scene4_b: {
+        dialogues: [
+          "（怒鳴る）\n捜査妨害で現行犯逮捕しますよ！",
+          "家族や職場にも家宅捜索が入りますが、\nそれでもいいんですか！早くしなさい！",
+          "銀行窓口では『親戚への住宅購入資金』と言いなさい。\n正直に言うと捜査漏洩で即逮捕です。",
+          "振り込みが終わるまで、\nこのビデオ通話は絶対に切らないでください。"
+        ],
+        options: [
+          { label: "これ以上は警察に直接確認します。\n切りますよ。", next: "end_talk_b" }
+        ]
+      },
+      end_talk_a: {
+        dialogues: [
+          "絶対に電話を切らないように！\n急いで銀行に向かってください。"
+        ],
+        options: []
+      },
+      end_talk_b: {
+        dialogues: [
+          "おい！待ちなさい！\n切ったらすぐに逮捕に向かいま……"
+        ],
+        options: []
+      }
+    };
+
+    const PERSON_IMAGE = "https://images.unsplash.com/photo-1560250097-0b93528c311a?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80";
+    const RINGTONE_URL = "https://assets.mixkit.co/sfx/preview/mixkit-marimba-smartphone-ringtone-2896.mp3";
+
+    function App() {
+      const [appState, setAppState] = useState('ready');
+      const [callPhase, setCallPhase] = useState('dialogue');
+      const [currentSceneId, setCurrentSceneId] = useState('start');
+      const [dialogueIndex, setDialogueIndex] = useState(0);
+      const [mySelectedOption, setMySelectedOption] = useState(null);
+      const [callDuration, setCallDuration] = useState(0);
+
+      const audioRef = useRef(null);
+
+      const currentScene = SCENARIO[currentSceneId];
+
+      useEffect(() => {
+        if (appState === 'incoming' && audioRef.current) {
+          audioRef.current.play().catch(err => console.log("着信音の再生に失敗しました:", err));
+        } else if (audioRef.current) {
+          audioRef.current.pause();
+          audioRef.current.currentTime = 0;
+        }
+      }, [appState]);
+
+      useEffect(() => {
+        if (appState !== 'calling') return;
+        const timer = setInterval(() => {
+          setCallDuration(prev => prev + 1);
+        }, 1000);
+        return () => clearInterval(timer);
+      }, [appState]);
+
+      const formatTime = (seconds) => {
+        const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+        const s = (seconds % 60).toString().padStart(2, '0');
+        return `${m}:${s}`;
+      };
+
+      const handleScreenTap = () => {
+        if (callPhase === 'dialogue') {
+          if (dialogueIndex < currentScene.dialogues.length - 1) {
+            setDialogueIndex(prev => prev + 1);
+          } else {
+            if (currentScene.options && currentScene.options.length > 0) {
+              setCallPhase('waiting_for_selection');
+            } else {
+              setAppState('ended');
+            }
+          }
+        }
+        else if (callPhase === 'me_talking') {
+          if (mySelectedOption && mySelectedOption.next) {
+            setCurrentSceneId(mySelectedOption.next);
+            setDialogueIndex(0);
+            setCallPhase('dialogue');
+            setMySelectedOption(null);
+          }
+        }
+      };
+
+      const handleOptionClick = (option) => {
+        setMySelectedOption(option);
+        setCallPhase('me_talking');
+      };
+
+      const handleAcceptCall = () => {
+        setAppState('calling');
+        setCallDuration(0);
+        setCurrentSceneId('start');
+        setDialogueIndex(0);
+        setCallPhase('dialogue');
+        setMySelectedOption(null);
+      };
+
+      if (appState === 'ready') {
+        return (
+          <div className="flex items-center justify-center h-[100dvh] w-full bg-black overflow-hidden font-sans select-none text-white">
+            <div className="relative w-full h-full overflow-hidden bg-gray-900 flex flex-col items-center justify-center">
+              <button
+                onClick={() => setAppState('incoming')}
+                className="px-10 py-5 bg-[#06C755] hover:bg-[#05b34c] text-white rounded-full text-xl font-bold transition-colors shadow-[0_0_20px_rgba(6,199,85,0.4)] animate-pulse"
+              >
+                着信体験をスタート
+              </button>
+              <p className="text-gray-400 mt-6 text-sm text-center">
+                ※音声が鳴ります<br />タップして開始してください
+              </p>
+            </div>
+          </div>
+        );
+      }
+
+      if (appState === 'incoming') {
+        return (
+          <div className="flex items-center justify-center h-[100dvh] w-full bg-black overflow-hidden font-sans select-none text-white">
+            <audio ref={audioRef} src={RINGTONE_URL} loop preload="auto" />
+
+            <div className="relative w-full h-full overflow-hidden bg-gray-900 flex flex-col items-center">
+              <div className="absolute inset-0 z-0">
+                <img src="assets/img/saito_video.jpg" alt="Background" className="w-full h-full object-cover blur-xl opacity-40 scale-110" />
+              </div>
+
+              <div className="z-10 flex flex-col items-center flex-1 w-full pt-20">
+                <div className="w-36 h-36 rounded-full overflow-hidden mb-6 border-4 border-gray-700/50 shadow-2xl">
+                  <img src="assets/img/saito_icon.jpg" alt="Caller" className="w-full h-full object-cover" />
+                </div>
+                <h2 className="text-4xl font-bold text-white mb-3 tracking-wide drop-shadow-lg">長野県警 斉藤</h2>
+                <p className="text-gray-200 text-xl font-medium animate-pulse">LINEビデオ通話...</p>
+              </div>
+
+              <div className="z-10 w-full max-w-[260px] flex justify-between items-center pb-16">
+                <div className="flex flex-col items-center opacity-40 cursor-not-allowed">
+                  <div className="w-20 h-20 rounded-full bg-red-500 flex items-center justify-center text-white mb-3"><PhoneOff size={36} /></div>
+                  <span className="text-lg font-bold text-white drop-shadow">拒否</span>
+                </div>
+                <button onClick={handleAcceptCall} className="flex flex-col items-center group cursor-pointer">
+                  <div className="w-20 h-20 rounded-full bg-[#06C755] flex items-center justify-center text-white mb-3 shadow-[0_0_20px_rgba(6,199,85,0.6)] animate-bounce group-active:scale-95 transition-transform"><Video size={36} /></div>
+                  <span className="text-lg font-bold text-white drop-shadow">応答</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      }
+
+      if (appState === 'ended') {
+        return (
+          <div className="flex items-center justify-center h-[100dvh] w-full bg-black overflow-hidden font-sans select-none text-white">
+            <div className="relative w-full h-full overflow-hidden bg-gray-900 flex flex-col items-center justify-center">
+              <div className="w-28 h-28 bg-gray-700 rounded-full mb-6 flex items-center justify-center overflow-hidden border-2 border-gray-600 shadow-lg">
+                <img src="assets/img/saito_icon.jpg" alt="Friend" className="w-full h-full object-cover opacity-70" />
+              </div>
+              <h2 className="text-3xl font-bold text-white mb-3">通話終了</h2>
+              <p className="text-gray-300 text-xl font-medium">{formatTime(callDuration)}</p>
+
+              <p className="text-gray-400 mt-16 text-base font-medium text-center leading-relaxed">
+                右上の×をタップして<br />この画面を閉じてください
+              </p>
+            </div>
+          </div>
+        );
+      }
+
+      return (
+        <div className="flex items-center justify-center h-[100dvh] w-full bg-black overflow-hidden font-sans select-none text-white">
+          <div className="relative w-full h-full overflow-hidden bg-gray-800">
+
+            <div className="absolute inset-0 bg-black flex flex-col items-center justify-center">
+              <img
+                src="assets/img/saito_video.jpg"
+                alt="Remote Video"
+                className="w-full h-full object-cover opacity-90 scale-105"
+                style={{ animation: 'pulse 10s ease-in-out infinite' }}
+              />
+            </div>
+
+            <div className="absolute bottom-0 left-0 right-0 h-2/5 bg-gradient-to-t from-black/90 via-black/50 to-transparent pointer-events-none z-0"></div>
+
+            <div className="absolute top-0 left-0 right-0 p-5 sm:pt-10 bg-gradient-to-b from-black/70 to-transparent flex flex-col items-center pointer-events-none z-10">
+              <div className="flex flex-col items-center text-white drop-shadow-md">
+                <span className="font-bold text-2xl tracking-wide">長野県警 斉藤</span>
+                <span className="text-lg font-medium opacity-90">{formatTime(callDuration)}</span>
+              </div>
+            </div>
+
+            {(callPhase === 'dialogue' || callPhase === 'me_talking') && (
+              <div
+                className="absolute inset-0 z-20 cursor-pointer"
+                onClick={handleScreenTap}
+                aria-label="画面をタップして進む"
+              ></div>
+            )}
+
+            <div className="absolute bottom-28 sm:bottom-36 left-0 right-0 px-4 text-center z-10 pointer-events-none flex flex-col items-center min-h-[5rem] justify-end pb-2">
+
+              {callPhase === 'dialogue' && currentScene && (
+                <div className="w-full transition-opacity duration-200">
+                  <p className="text-white text-[22px] sm:text-[24px] font-extrabold tracking-wide whitespace-pre-wrap leading-tight" style={{ textShadow: "0 3px 5px rgba(0,0,0,1)" }}>
+                    {currentScene.dialogues[dialogueIndex]}
+                  </p>
+                  <p className="text-white/80 text-[14px] sm:text-[16px] mt-4 font-bold animate-pulse drop-shadow-md bg-black/30 inline-block px-3 py-1 rounded-full">
+                    ▼ 画面をタップして次へ
+                  </p>
+                </div>
+              )}
+
+              {callPhase === 'me_talking' && mySelectedOption && (
+                <div className="w-full transition-opacity duration-200">
+                  <p className="text-[#8cd1ff] text-[20px] sm:text-[22px] font-extrabold tracking-wide whitespace-pre-wrap leading-tight" style={{ textShadow: "0 3px 5px rgba(0,0,0,1)" }}>
+                    <span className="text-[16px] opacity-90 mr-2 text-gray-300">自分：</span><br />
+                    {mySelectedOption.label}
+                  </p>
+                  <p className="text-white/80 text-[14px] sm:text-[16px] mt-4 font-bold animate-pulse drop-shadow-md bg-black/30 inline-block px-3 py-1 rounded-full">
+                    ▼ 画面をタップして次へ
+                  </p>
+                </div>
+              )}
+            </div>
+
+            <div className="absolute bottom-6 left-0 right-0 flex justify-center items-center space-x-10 z-10 pointer-events-none opacity-40">
+              <div className="w-14 h-14 rounded-full bg-black/40 border border-white/10 flex items-center justify-center text-white backdrop-blur-sm"><Mic size={24} /></div>
+              <div className="w-16 h-16 rounded-full bg-red-500/40 border border-red-400/20 flex items-center justify-center text-white backdrop-blur-sm"><PhoneOff size={28} /></div>
+              <div className="w-14 h-14 rounded-full bg-black/40 border border-white/10 flex items-center justify-center text-white backdrop-blur-sm"><Video size={24} /></div>
+            </div>
+
+            {callPhase === 'waiting_for_selection' && (
+              <div className="absolute bottom-6 left-0 right-0 px-4 flex flex-col space-y-4 z-30">
+                {currentScene.options.map((opt, idx) => (
+                  <button
+                    key={idx}
+                    onClick={() => handleOptionClick(opt)}
+                    className="bg-white/95 text-gray-900 rounded-2xl py-5 px-6 font-extrabold hover:bg-gray-100 active:scale-95 transition-all border-2 border-gray-300 text-[18px] sm:text-[20px] text-center leading-snug"
+                    style={{ animationDelay: `${idx * 100}ms`, animationFillMode: 'both', boxShadow: "0 6px 16px rgba(0,0,0,0.3)" }}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            )}
+
+          </div>
+        </div>
+      );
+    }
+
+    // Reactアプリをマウント
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+
+  <style>
+    /* CSSによるアニメーション定義 */
+    @keyframes pulse {
+
+      0%,
+      100% {
+        transform: scale(1.05);
+      }
+
+      50% {
+        transform: scale(1.1);
+      }
+    }
+  </style>
+</body>
+
+</html>
