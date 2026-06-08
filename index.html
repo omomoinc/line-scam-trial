@@ -35,13 +35,25 @@
       <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67m-2.67-3.34a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91" /><line x1="22" x2="2" y1="2" y2="22" /></svg>
     );
 
+    // --- リソース定数 ---
+    const DEFAULT_VIDEO_BG = "assets/img/saito_video.jpg";
+    const CALLER_ICON = "assets/img/saito_icon.jpg";
+    const RINGTONE_URL = "assets/sound/call.mp3";
+
     // --- シナリオデータ ---
     const SCENARIO = {
       start: {
+        // デフォルト画像を使用するため bgImage は指定なし
         dialogues: [
           "長野県警捜査二課の斉藤です。\n現在、特殊詐欺グループを追っています。",
           "主犯格の家宅捜索で、あなたの名義の口座と\n名簿が見つかりました。",
           "あなたも共犯の疑いがあります。"
+        ],
+        // ★ 各セリフに対応する音声ファイルのパスを指定します
+        audios: [
+          "assets/sound/start_1.mp3", // 「長野県警捜査二課の〜」の音声
+          "assets/sound/start_2.mp3", // 「主犯格の家宅捜索で〜」の音声
+          "assets/sound/start_3.mp3"  // 「あなたも共犯の〜」の音声
         ],
         options: [
           { label: "え、私の口座がですか？\n何かの間違いです！", next: "scene2" },
@@ -49,10 +61,18 @@
         ]
       },
       scene2: {
+        // ★ ここに逮捕状を見せるシーン用の画像URLを指定します。
+        // 用意した画像に変更してください。（例: "assets/img/saito_warrant.jpg"）
+        bgImage: "assets/img/saito_video_02.jpg",
         dialogues: [
           "間違いかどうかは、\nこの『逮捕状』を見ても言えますか？",
           "すでに裁判所から許可が出ています。",
           "このままだと本日の夕方に身柄を拘束し、\n家宅捜索に伺います。"
+        ],
+        audios: [
+          "assets/sound/scene2_1.mp3",
+          "assets/sound/scene2_2.mp3",
+          "assets/sound/scene2_3.mp3"
         ],
         options: [
           { label: "そんな……私は何もしていません、\n助けてください！", next: "scene3" },
@@ -60,10 +80,17 @@
         ]
       },
       scene3: {
+        // ここで元の画像に戻すため、指定なしとするか、明示的に指定します。
+        // 何も指定しなければ DEFAULT_VIDEO_BG が使われます。
         dialogues: [
           "潔白を証明したいなら、\n方法が一つだけあります。",
           "金融庁の管理口座へ一度資産を移し、\n資金の動きを精査する『クリーン調査』を受けてください。",
           "これに応じるなら、\n逮捕は一旦保留にします。"
+        ],
+        audios: [
+          "assets/sound/scene3_1.mp3",
+          "assets/sound/scene3_2.mp3",
+          "assets/sound/scene3_3.mp3"
         ],
         options: [
           { label: "わかりました……\nどうすればいいですか？", next: "scene4_a" },
@@ -77,16 +104,28 @@
           "銀行窓口では『親戚への住宅購入資金』と言いなさい。\n正直に言うと捜査漏洩で即逮捕です。",
           "振り込みが終わるまで、\nこのビデオ通話は絶対に切らないでください。"
         ],
+        audios: [
+          "assets/sound/scene4_a_1.mp3",
+          "assets/sound/scene4_a_2.mp3",
+          "assets/sound/scene4_a_3.mp3",
+          "assets/sound/scene4_a_4.mp3"
+        ],
         options: [
           { label: "はい、今すぐ銀行へ向かいます……。", next: "end_talk_a" }
         ]
       },
       scene4_b: {
         dialogues: [
-          "（怒鳴る）\n捜査妨害で現行犯逮捕しますよ！",
+          "捜査妨害で現行犯逮捕しますよ！",
           "家族や職場にも家宅捜索が入りますが、\nそれでもいいんですか！早くしなさい！",
           "銀行窓口では『親戚への住宅購入資金』と言いなさい。\n正直に言うと捜査漏洩で即逮捕です。",
           "振り込みが終わるまで、\nこのビデオ通話は絶対に切らないでください。"
+        ],
+        audios: [
+          "assets/sound/scene4_b_1.mp3",
+          "assets/sound/scene4_b_2.mp3",
+          "assets/sound/scene4_b_3.mp3",
+          "assets/sound/scene4_b_4.mp3"
         ],
         options: [
           { label: "これ以上は警察に直接確認します。\n切りますよ。", next: "end_talk_b" }
@@ -96,18 +135,21 @@
         dialogues: [
           "絶対に電話を切らないように！\n急いで銀行に向かってください。"
         ],
+        audios: [
+          "assets/sound/end_a_1.mp3"
+        ],
         options: []
       },
       end_talk_b: {
         dialogues: [
           "おい！待ちなさい！\n切ったらすぐに逮捕に向かいま……"
         ],
+        audios: [
+          "assets/sound/end_b_1.mp3"
+        ],
         options: []
       }
     };
-
-    const PERSON_IMAGE = "https://images.unsplash.com/photo-1560250097-0b93528c311a?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80";
-    const RINGTONE_URL = "https://assets.mixkit.co/sfx/preview/mixkit-marimba-smartphone-ringtone-2896.mp3";
 
     function App() {
       const [appState, setAppState] = useState('ready');
@@ -117,16 +159,45 @@
       const [mySelectedOption, setMySelectedOption] = useState(null);
       const [callDuration, setCallDuration] = useState(0);
 
-      const audioRef = useRef(null);
+      // 着信音用とセリフ音声用の2つのAudioRefを用意
+      const ringtoneAudioRef = useRef(null);
+      const voiceAudioRef = useRef(null);
 
       const currentScene = SCENARIO[currentSceneId];
+      const currentBgImage = currentScene.bgImage || DEFAULT_VIDEO_BG;
+
+      // 警察官のセリフが切り替わるたびに、対応する音声を再生
+      useEffect(() => {
+        if (appState === 'calling' && callPhase === 'dialogue') {
+          // audios配列が存在し、該当インデックスに音声パスがあるか確認
+          const audioUrl = currentScene.audios && currentScene.audios[dialogueIndex];
+          
+          if (voiceAudioRef.current) {
+            // 前の音声が鳴っていたら止める
+            voiceAudioRef.current.pause();
+            voiceAudioRef.current.currentTime = 0;
+            
+            if (audioUrl) {
+              voiceAudioRef.current.src = audioUrl;
+              // ユーザー操作後なので基本的にplay()は成功する
+              voiceAudioRef.current.play().catch(err => {
+                console.log("音声の自動再生がブラウザにブロックされました:", err);
+              });
+            }
+          }
+        } else if (voiceAudioRef.current) {
+          // 選択肢を選ぶフェーズや自分が話すフェーズでは音声を止める
+          voiceAudioRef.current.pause();
+          voiceAudioRef.current.currentTime = 0;
+        }
+      }, [appState, callPhase, currentSceneId, dialogueIndex]);
 
       useEffect(() => {
-        if (appState === 'incoming' && audioRef.current) {
-          audioRef.current.play().catch(err => console.log("着信音の再生に失敗しました:", err));
-        } else if (audioRef.current) {
-          audioRef.current.pause();
-          audioRef.current.currentTime = 0;
+        if (appState === 'incoming' && ringtoneAudioRef.current) {
+          ringtoneAudioRef.current.play().catch(err => console.log("着信音の再生に失敗しました:", err));
+        } else if (ringtoneAudioRef.current) {
+          ringtoneAudioRef.current.pause();
+          ringtoneAudioRef.current.currentTime = 0;
         }
       }, [appState]);
 
@@ -201,7 +272,7 @@
       if (appState === 'incoming') {
         return (
           <div className="flex items-center justify-center h-[100dvh] w-full bg-black overflow-hidden font-sans select-none text-white">
-            <audio ref={audioRef} src={RINGTONE_URL} loop preload="auto" />
+            <audio ref={ringtoneAudioRef} src={RINGTONE_URL} loop preload="auto" />
 
             <div className="relative w-full h-full overflow-hidden bg-gray-900 flex flex-col items-center">
               <div className="absolute inset-0 z-0">
@@ -252,10 +323,15 @@
       return (
         <div className="flex items-center justify-center h-[100dvh] w-full bg-black overflow-hidden font-sans select-none text-white">
           <div className="relative w-full h-full overflow-hidden bg-gray-800">
+            
+            {/* セリフ再生用の見えないオーディオ要素 */}
+            <audio ref={voiceAudioRef} preload="auto" />
 
-            <div className="absolute inset-0 bg-black flex flex-col items-center justify-center">
+            {/* 背景画像（シーンに応じて動的に変化） */}
+            <div className="absolute inset-0 bg-black flex flex-col items-center justify-center transition-opacity duration-500">
               <img
-                src="assets/img/saito_video.jpg"
+                key={currentBgImage} // 画像切り替え時にスムーズにするためのキー
+                src={currentBgImage}
                 alt="Remote Video"
                 className="w-full h-full object-cover opacity-90 scale-105"
                 style={{ animation: 'pulse 10s ease-in-out infinite' }}
@@ -264,6 +340,7 @@
 
             <div className="absolute bottom-0 left-0 right-0 h-2/5 bg-gradient-to-t from-black/90 via-black/50 to-transparent pointer-events-none z-0"></div>
 
+            {/* ヘッダー情報 */}
             <div className="absolute top-0 left-0 right-0 p-5 sm:pt-10 bg-gradient-to-b from-black/70 to-transparent flex flex-col items-center pointer-events-none z-10">
               <div className="flex flex-col items-center text-white drop-shadow-md">
                 <span className="font-bold text-2xl tracking-wide">長野県警 斉藤</span>
@@ -271,6 +348,7 @@
               </div>
             </div>
 
+            {/* タップ領域 */}
             {(callPhase === 'dialogue' || callPhase === 'me_talking') && (
               <div
                 className="absolute inset-0 z-20 cursor-pointer"
@@ -279,8 +357,8 @@
               ></div>
             )}
 
+            {/* テキスト表示領域 */}
             <div className="absolute bottom-28 sm:bottom-36 left-0 right-0 px-4 text-center z-10 pointer-events-none flex flex-col items-center min-h-[5rem] justify-end pb-2">
-
               {callPhase === 'dialogue' && currentScene && (
                 <div className="w-full transition-opacity duration-200">
                   <p className="text-white text-[22px] sm:text-[24px] font-extrabold tracking-wide whitespace-pre-wrap leading-tight" style={{ textShadow: "0 3px 5px rgba(0,0,0,1)" }}>
@@ -305,12 +383,14 @@
               )}
             </div>
 
+            {/* 下部ボタン群（ダミー） */}
             <div className="absolute bottom-6 left-0 right-0 flex justify-center items-center space-x-10 z-10 pointer-events-none opacity-40">
               <div className="w-14 h-14 rounded-full bg-black/40 border border-white/10 flex items-center justify-center text-white backdrop-blur-sm"><Mic size={24} /></div>
               <div className="w-16 h-16 rounded-full bg-red-500/40 border border-red-400/20 flex items-center justify-center text-white backdrop-blur-sm"><PhoneOff size={28} /></div>
               <div className="w-14 h-14 rounded-full bg-black/40 border border-white/10 flex items-center justify-center text-white backdrop-blur-sm"><Video size={24} /></div>
             </div>
 
+            {/* 選択肢 */}
             {callPhase === 'waiting_for_selection' && (
               <div className="absolute bottom-6 left-0 right-0 px-4 flex flex-col space-y-4 z-30">
                 {currentScene.options.map((opt, idx) => (
