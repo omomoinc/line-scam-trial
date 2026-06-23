@@ -15,6 +15,8 @@
 
   <!-- JSXをブラウザで変換するための Babel -->
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script type="text/babel" data-type="module" data-presets="env,react" src="/js/app.jsx">
+  </script>
 </head>
 
 <body class="bg-black">
@@ -171,12 +173,12 @@
         if (appState === 'calling' && callPhase === 'dialogue') {
           // audios配列が存在し、該当インデックスに音声パスがあるか確認
           const audioUrl = currentScene.audios && currentScene.audios[dialogueIndex];
-          
+
           if (voiceAudioRef.current) {
             // 前の音声が鳴っていたら止める
             voiceAudioRef.current.pause();
             voiceAudioRef.current.currentTime = 0;
-            
+
             if (audioUrl) {
               voiceAudioRef.current.src = audioUrl;
               // ユーザー操作後なので基本的にplay()は成功する
@@ -323,7 +325,7 @@
       return (
         <div className="flex items-center justify-center h-[100dvh] w-full bg-black overflow-hidden font-sans select-none text-white">
           <div className="relative w-full h-full overflow-hidden bg-gray-800">
-            
+
             {/* セリフ再生用の見えないオーディオ要素 */}
             <audio ref={voiceAudioRef} preload="auto" />
 
